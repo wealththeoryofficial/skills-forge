@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #F5F3EE;
+  --foreground: #0B0E14;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Status chip vocabulary — reused across hero, catalog, and round pages */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  line-height: 1;
+}
+
+.chip-live {
+  background: rgba(0, 217, 163, 0.12);
+  color: #0BA37D;
+}
+.chip-live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #00D9A3;
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+.chip-open {
+  background: rgba(11, 14, 20, 0.06);
+  color: #0B0E14;
+}
+
+.chip-locked {
+  background: rgba(108, 122, 147, 0.14);
+  color: #6C7A93;
+}
+
+.chip-eliminated {
+  background: rgba(255, 84, 112, 0.12);
+  color: #D6415A;
+}
+
+.chip-qualified {
+  background: rgba(0, 217, 163, 0.12);
+  color: #0BA37D;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-live::before {
+    animation: none;
+  }
+}
