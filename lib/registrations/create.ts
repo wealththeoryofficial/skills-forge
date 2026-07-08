@@ -11,11 +11,16 @@ export interface CreateRegistrationResult {
  * Core registration logic, shared between the /api/registrations route handler
  * and server components that need to create-or-fetch a registration inline
  * (e.g. the pay page) without a redundant HTTP round-trip.
+ *
+ * schoolId is optional and only set when a school admin bulk-registers a
+ * student — it attributes the registration to the school for reporting.
+ * Existing callers that don't pass it are unaffected.
  */
 export async function createOrGetRegistration(
   userId: string,
   competitionId: string,
-  teamId?: string
+  teamId?: string,
+  schoolId?: string
 ): Promise<CreateRegistrationResult> {
   const admin = createAdminClient();
 
@@ -97,7 +102,12 @@ export async function createOrGetRegistration(
 
   const { data: registration, error: regError } = await admin
     .from("registrations")
-    .insert({ competition_id: competitionId, user_id: userId, status: "pending_payment" })
+    .insert({
+      competition_id: competitionId,
+      user_id: userId,
+      status: "pending_payment",
+      school_id: schoolId ?? null,
+    })
     .select()
     .single();
 

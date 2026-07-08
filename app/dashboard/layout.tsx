@@ -8,6 +8,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   } = await supabase.auth.getUser();
 
   let unreadCount = 0;
+  let role: string | null = null;
+
   if (user) {
     const { count } = await supabase
       .from("notifications")
@@ -15,6 +17,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
       .eq("user_id", user.id)
       .eq("read", false);
     unreadCount = count ?? 0;
+
+    const { data: profile } = await supabase
+      .from("users")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    role = profile?.role ?? null;
   }
 
   return (
@@ -31,6 +40,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <Link href="/dashboard/team" className="hover:text-neutral-900 transition">
               Team
             </Link>
+            {role === "school_admin" && (
+              <Link href="/dashboard/school" className="hover:text-neutral-900 transition">
+                School
+              </Link>
+            )}
+            {role === "admin" && (
+              <Link href="/admin" className="hover:text-neutral-900 transition">
+                Admin
+              </Link>
+            )}
             <Link href="/dashboard/notifications" className="relative hover:text-neutral-900 transition">
               Notifications
               {unreadCount > 0 && (

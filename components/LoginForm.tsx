@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next") || "/dashboard";
 
@@ -28,8 +27,11 @@ export default function LoginForm() {
       return;
     }
 
-    router.push(next);
-    router.refresh(); // ensure server components re-read the new session
+    // Hard navigation, not router.push(). Client-side navigation can render
+    // the destination page before the new session cookie is guaranteed to be
+    // sent on the request, which looks exactly like being logged out. A full
+    // navigation forces a fresh request that always carries the new cookie.
+    window.location.href = next;
   }
 
   return (

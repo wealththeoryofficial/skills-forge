@@ -18,12 +18,17 @@ export default async function AdminOverviewPage() {
     .select("id, scores(id)", { count: "exact", head: true })
     .is("scores", null);
 
+  const { data: schools } = await supabase
+    .from("schools")
+    .select("id, name, status")
+    .order("created_at", { ascending: false });
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-16">
       <h1 className="text-2xl font-semibold mb-1">Admin overview</h1>
       <p className="text-neutral-500 mb-8">Skill Forge platform administration</p>
 
-      <div className="grid grid-cols-2 gap-4 mb-10">
+      <div className="grid grid-cols-3 gap-4 mb-10">
         <div className="rounded-xl border border-neutral-200 p-4">
           <p className="text-sm text-neutral-500">Competitions</p>
           <p className="text-2xl font-semibold">{competitions?.length ?? 0}</p>
@@ -31,6 +36,10 @@ export default async function AdminOverviewPage() {
         <div className="rounded-xl border border-neutral-200 p-4">
           <p className="text-sm text-neutral-500">Pending reviews</p>
           <p className="text-2xl font-semibold">{pendingReviews ?? 0}</p>
+        </div>
+        <div className="rounded-xl border border-neutral-200 p-4">
+          <p className="text-sm text-neutral-500">Schools</p>
+          <p className="text-2xl font-semibold">{schools?.length ?? 0}</p>
         </div>
       </div>
 
@@ -44,7 +53,7 @@ export default async function AdminOverviewPage() {
         </a>
       </div>
 
-      <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 overflow-hidden">
+      <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 overflow-hidden mb-10">
         {(competitions || []).map((c) => (
           <li key={c.id} className="px-4 py-3 flex justify-between items-center bg-white">
             <div>
@@ -63,6 +72,28 @@ export default async function AdminOverviewPage() {
           <li className="px-4 py-6 text-center text-neutral-400 text-sm">
             No competitions yet.
           </li>
+        )}
+      </ul>
+
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="font-medium">Schools</h2>
+        <a
+          href="/admin/schools/new"
+          className="text-sm rounded-lg bg-indigo-600 text-white px-4 py-2 font-medium hover:bg-indigo-700 transition"
+        >
+          + Add school
+        </a>
+      </div>
+
+      <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 overflow-hidden">
+        {(schools || []).map((s) => (
+          <li key={s.id} className="px-4 py-3 flex justify-between items-center bg-white">
+            <span className="font-medium">{s.name}</span>
+            <span className="text-sm text-neutral-400 capitalize">{s.status}</span>
+          </li>
+        ))}
+        {(!schools || schools.length === 0) && (
+          <li className="px-4 py-6 text-center text-neutral-400 text-sm">No schools yet.</li>
         )}
       </ul>
     </div>
