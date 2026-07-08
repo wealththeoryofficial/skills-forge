@@ -23,10 +23,20 @@ export default async function AdminOverviewPage() {
     .select("id, name, status")
     .order("created_at", { ascending: false });
 
+  const { data: sponsors } = await supabase
+    .from("sponsors")
+    .select("id, name, status")
+    .order("created_at", { ascending: false });
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-16">
       <h1 className="text-2xl font-semibold mb-1">Admin overview</h1>
-      <p className="text-neutral-500 mb-8">Skill Forge platform administration</p>
+      <div className="flex items-center justify-between mb-8">
+        <p className="text-neutral-500">Skill Forge platform administration</p>
+        <a href="/admin/analytics" className="text-sm text-indigo-600 font-medium">
+          View analytics →
+        </a>
+      </div>
 
       <div className="grid grid-cols-3 gap-4 mb-10">
         <div className="rounded-xl border border-neutral-200 p-4">
@@ -85,7 +95,7 @@ export default async function AdminOverviewPage() {
         </a>
       </div>
 
-      <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 overflow-hidden">
+      <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 overflow-hidden mb-10">
         {(schools || []).map((s) => (
           <li key={s.id} className="px-4 py-3 flex justify-between items-center bg-white">
             <span className="font-medium">{s.name}</span>
@@ -94,6 +104,33 @@ export default async function AdminOverviewPage() {
         ))}
         {(!schools || schools.length === 0) && (
           <li className="px-4 py-6 text-center text-neutral-400 text-sm">No schools yet.</li>
+        )}
+      </ul>
+
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="font-medium">Sponsors</h2>
+        <div className="flex gap-3">
+          <a href="/admin/sponsorship-deals" className="text-sm text-indigo-600 font-medium self-center">
+            Review deals →
+          </a>
+          <a
+            href="/admin/sponsors/new"
+            className="text-sm rounded-lg bg-indigo-600 text-white px-4 py-2 font-medium hover:bg-indigo-700 transition"
+          >
+            + Add sponsor
+          </a>
+        </div>
+      </div>
+
+      <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 overflow-hidden">
+        {(sponsors || []).map((s) => (
+          <li key={s.id} className="px-4 py-3 flex justify-between items-center bg-white">
+            <span className="font-medium">{s.name}</span>
+            <span className="text-sm text-neutral-400 capitalize">{s.status}</span>
+          </li>
+        ))}
+        {(!sponsors || sponsors.length === 0) && (
+          <li className="px-4 py-6 text-center text-neutral-400 text-sm">No sponsors yet.</li>
         )}
       </ul>
     </div>

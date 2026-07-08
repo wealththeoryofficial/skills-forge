@@ -46,6 +46,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 School
               </Link>
             )}
+            {role === "sponsor" && (
+              <Link href="/dashboard/sponsor" className="hover:text-neutral-900 transition">
+                Sponsor
+              </Link>
+            )}
             {role === "admin" && (
               <Link href="/admin" className="hover:text-neutral-900 transition">
                 Admin
