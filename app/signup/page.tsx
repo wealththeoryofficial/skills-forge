@@ -40,17 +40,25 @@ export default function SignupPage() {
       return;
     }
 
-    // Create the profile row. RLS should restrict this insert to auth.uid() = id.
-    const { error: profileError } = await supabase.from("users").insert({
-      id: data.user.id,
-      display_name: displayName,
-      email,
+    // Create the profile row via a server route using the service-role
+    // client. This CANNOT go through the browser client's own insert —
+    // Supabase requires email confirmation by default, so there is no
+    // active session yet at this point, auth.uid() is null, and the RLS
+    // policy on users (auth.uid() = id) would silently reject the insert.
+    const profileRes = await fetch("/api/profile/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: data.user.id, displayName, email }),
     });
 
-    if (profileError) {
-      // Non-fatal from the user's perspective — the auth account exists,
-      // profile can be backfilled — but surface it since it means something's wrong.
-      console.error("Profile creation failed:", profileError.message);
+    if (!profileRes.ok) {
+      const profileData = await profileRes.json().catch(() => ({}));
+      console.error("Profile creation failed:", profileData.error);
+      setError(
+        "Your account was created, but we couldn't finish setup. Please contact support."
+      );
+      setLoading(false);
+      return;
     }
 
     // Claim any pending team invites sent to this email before they signed up.
