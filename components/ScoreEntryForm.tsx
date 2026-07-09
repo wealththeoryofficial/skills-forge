@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchJson } from "@/lib/fetch/json";
 
 export default function ScoreEntryForm({
   submissionId,
@@ -27,17 +28,16 @@ export default function ScoreEntryForm({
     setSaved(false);
     setLoading(true);
 
-    const res = await fetch("/api/admin/scores", {
+    const result = await fetchJson("/api/admin/scores", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ submissionId, score: Number(score), notes }),
     });
-    const data = await res.json();
 
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error || "Failed to save score");
+    if (!result.ok) {
+      setError(result.error || "Failed to save score");
       return;
     }
 

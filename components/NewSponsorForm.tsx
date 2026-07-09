@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchJson } from "@/lib/fetch/json";
 
 export default function NewSponsorForm() {
   const router = useRouter();
@@ -26,21 +27,20 @@ export default function NewSponsorForm() {
     setSuccess(null);
     setLoading(true);
 
-    const res = await fetch("/api/admin/sponsors", {
+    const result = await fetchJson<{ repAssigned: boolean }>("/api/admin/sponsors", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
     });
-    const data = await res.json();
 
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error || "Failed to create sponsor");
+    if (!result.ok) {
+      setError(result.error || "Failed to create sponsor");
       return;
     }
 
-    if (form.sponsorUserEmail && !data.repAssigned) {
+    if (form.sponsorUserEmail && !result.data?.repAssigned) {
       setSuccess(
         "Sponsor created, but no account was found for that rep email — assign one later once they sign up."
       );

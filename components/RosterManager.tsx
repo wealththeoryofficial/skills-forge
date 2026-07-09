@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchJson } from "@/lib/fetch/json";
 
 interface Member {
   id: string;
@@ -36,22 +37,21 @@ export default function RosterManager({
     setSaved(null);
     setLoading(true);
 
-    const res = await fetch(`/api/teams/${teamId}/members`, {
+    const result = await fetchJson<{ invited: boolean }>(`/api/teams/${teamId}/members`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
     });
-    const data = await res.json();
 
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error || "Failed to add member");
+    if (!result.ok) {
+      setError(result.error || "Failed to add member");
       return;
     }
 
     setSaved(
-      data.invited
+      result.data?.invited
         ? "No account yet — they'll join automatically once they sign up with this email."
         : "Added to the team."
     );
@@ -62,14 +62,19 @@ export default function RosterManager({
   async function handleRemove(userId: string) {
     if (!confirm("Remove this member from the team?")) return;
 
-    const res = await fetch(`/api/teams/${teamId}/members`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId }),
-    });
+    try {
+      const res = await fetch(`/api/teams/${teamId}/members`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId }),
+      });
 
-    if (res.ok) {
-      router.refresh();
+      if (res.ok) {
+        router.refresh();
+      }
+    } catch {
+      // Network error — no state was optimistically changed, so nothing to
+      // roll back; the person can just retry the click.
     }
   }
 

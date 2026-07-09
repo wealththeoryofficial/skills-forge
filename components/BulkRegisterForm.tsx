@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { fetchJson } from "@/lib/fetch/json";
 
 interface Result {
   email: string;
@@ -39,21 +40,20 @@ export default function BulkRegisterForm({ competitionId }: { competitionId: str
 
     setLoading(true);
 
-    const res = await fetch("/api/schools/bulk-register", {
+    const result = await fetchJson<{ results: Result[] }>("/api/schools/bulk-register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ competitionId, emails }),
     });
-    const data = await res.json();
 
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error || "Bulk registration failed");
+    if (!result.ok) {
+      setError(result.error || "Bulk registration failed");
       return;
     }
 
-    setResults(data.results);
+    setResults(result.data?.results ?? []);
   }
 
   return (

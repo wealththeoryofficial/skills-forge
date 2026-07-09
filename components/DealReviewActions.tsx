@@ -11,15 +11,17 @@ export default function DealReviewActions({ dealId }: { dealId: string }) {
     if (action === "cancel" && !confirm("Cancel this sponsorship proposal?")) return;
 
     setLoading(action);
-    const res = await fetch("/api/sponsorship-deals", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ dealId, action }),
-    });
-    setLoading(null);
-
-    if (res.ok) {
-      router.refresh();
+    try {
+      const res = await fetch("/api/sponsorship-deals", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dealId, action }),
+      });
+      if (res.ok) {
+        router.refresh();
+      }
+    } finally {
+      setLoading(null);
     }
   }
 

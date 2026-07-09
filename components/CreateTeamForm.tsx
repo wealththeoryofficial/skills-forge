@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchJson } from "@/lib/fetch/json";
 
 export default function CreateTeamForm() {
   const router = useRouter();
@@ -14,17 +15,16 @@ export default function CreateTeamForm() {
     setError(null);
     setLoading(true);
 
-    const res = await fetch("/api/teams", {
+    const result = await fetchJson("/api/teams", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name }),
     });
-    const data = await res.json();
 
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error || "Failed to create team");
+    if (!result.ok) {
+      setError(result.error || "Failed to create team");
       return;
     }
 

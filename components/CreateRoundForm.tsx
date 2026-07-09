@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchJson } from "@/lib/fetch/json";
 
 export default function CreateRoundForm({
   competitionId,
@@ -32,7 +33,7 @@ export default function CreateRoundForm({
     setError(null);
     setLoading(true);
 
-    const res = await fetch("/api/admin/rounds", {
+    const result = await fetchJson("/api/admin/rounds", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -41,12 +42,11 @@ export default function CreateRoundForm({
         ...form,
       }),
     });
-    const data = await res.json();
 
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error || "Failed to create round");
+    if (!result.ok) {
+      setError(result.error || "Failed to create round");
       return;
     }
 

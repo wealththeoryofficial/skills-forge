@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchJson } from "@/lib/fetch/json";
 
 interface Competition {
   id: string;
@@ -22,17 +23,16 @@ export default function NewDealForm({ competitions }: { competitions: Competitio
     setError(null);
     setLoading(true);
 
-    const res = await fetch("/api/sponsorship-deals", {
+    const result = await fetchJson<{ deal: { id: string } }>("/api/sponsorship-deals", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ competitionId, amountRwf, placementDescription }),
     });
-    const data = await res.json();
 
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error || "Failed to propose deal");
+    if (!result.ok) {
+      setError(result.error || "Failed to propose deal");
       return;
     }
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchJson } from "@/lib/fetch/json";
 
 export default function SubmissionForm({
   challengeId,
@@ -30,17 +31,16 @@ export default function SubmissionForm({
     setSaved(false);
     setLoading(true);
 
-    const res = await fetch("/api/submissions", {
+    const result = await fetchJson("/api/submissions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ challengeId, contentText: content }),
     });
-    const data = await res.json();
 
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error || "Failed to submit");
+    if (!result.ok) {
+      setError(result.error || "Failed to submit");
       return;
     }
 

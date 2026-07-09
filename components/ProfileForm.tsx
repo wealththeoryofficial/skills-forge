@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchJson } from "@/lib/fetch/json";
 
 export default function ProfileForm({
   initialDisplayName,
@@ -23,17 +24,16 @@ export default function ProfileForm({
     setSaved(false);
     setLoading(true);
 
-    const res = await fetch("/api/profile", {
+    const result = await fetchJson("/api/profile", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ displayName, phone }),
     });
-    const data = await res.json();
 
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error || "Failed to save");
+    if (!result.ok) {
+      setError(result.error || "Failed to save");
       return;
     }
 

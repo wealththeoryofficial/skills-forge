@@ -26,21 +26,44 @@ export default function NewCompetitionForm() {
     setError(null);
     setLoading(true);
 
-    const res = await fetch("/api/admin/competitions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    const data = await res.json();
+    try {
+      const res = await fetch("/api/admin/competitions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
 
-    setLoading(false);
+      // The response might not be JSON at all (e.g. a 500 HTML error page
+      // if something threw before the route could return NextResponse.json).
+      // Parsing that with res.json() throws, and without a catch here the
+      // loading state never resets — the button spins forever. This is
+      // exactly the bug that was happening.
+      let data: { competition?: { id: string }; error?: string };
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error(
+          `Server returned an unexpected response (status ${res.status}). Check the dev server terminal for the actual error.`
+        );
+      }
 
-    if (!res.ok) {
-      setError(data.error || "Failed to create competition");
-      return;
+      if (!res.ok) {
+        setError(data.error || "Failed to create competition");
+        setLoading(false);
+        return;
+      }
+
+      if (!data.competition) {
+        setError("Competition was not returned by the server.");
+        setLoading(false);
+        return;
+      }
+
+      router.push(`/admin/competitions/${data.competition.id}/rounds`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Network error — please try again.");
+      setLoading(false);
     }
-
-    router.push(`/admin/competitions/${data.competition.id}/rounds`);
   }
 
   return (

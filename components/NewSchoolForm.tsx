@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchJson } from "@/lib/fetch/json";
 
 export default function NewSchoolForm() {
   const router = useRouter();
@@ -26,21 +27,20 @@ export default function NewSchoolForm() {
     setSuccess(null);
     setLoading(true);
 
-    const res = await fetch("/api/admin/schools", {
+    const result = await fetchJson<{ adminAssigned: boolean }>("/api/admin/schools", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
     });
-    const data = await res.json();
 
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error || "Failed to create school");
+    if (!result.ok) {
+      setError(result.error || "Failed to create school");
       return;
     }
 
-    if (form.adminEmail && !data.adminAssigned) {
+    if (form.adminEmail && !result.data?.adminAssigned) {
       setSuccess(
         "School created, but no account was found for that admin email — they can be assigned later once they sign up."
       );
